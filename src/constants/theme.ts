@@ -3,6 +3,31 @@ import type { ColorTheme } from "../types/theme";
 export const themes: ColorTheme[] = [
   // LIGHT THEMES
   {
+    id: "lilac-oddity",
+    name: "Lilac Oddity",
+    colors: {
+      primary: "#BE9CE5",
+      secondary: "#656AB2",
+      tertiary: "#3D2954",
+      cardBackground: "#ffffffba",
+      cardBorder: "#ffffff",
+      textPrimary: "#3D2954",
+      textSecondary: "#BE9CE5",
+      buttonColor: "#BE9CE5",
+      buttonColorHover: "#3D2954",
+      borderLight: "#e5e7eb",
+      footerBackground: "#eff2f6",
+      surfaceBackground: "#ffffff",
+      surfaceText: "#1f2937",
+      bgColor1: "#BE9CE5ad",
+      bgColor2: "#656AB2ad",
+      primarySet: ["#BE9CE5", "#3D2954", "#656AB2", "#3D2954"],
+      textSet: ["#ffffff"],
+      timeBadgeSet: ["#BE9CE5", "#3D2954", "#656AB2"],
+      tagTextSet: ["#ffffff", "#ffffff", "#ffffff"],
+    },
+  },
+  {
     id: "bubble-gum",
     name: "Bubble Gum",
     colors: {
@@ -404,6 +429,32 @@ export const themes: ColorTheme[] = [
   },
 
   // DARK THEMES
+  {
+    id: "lilac-oddity-dark",
+    name: "Lilac Oddity",
+    isDark: true,
+    colors: {
+      primary: "#BE9CE5",
+      secondary: "#656AB2",
+      tertiary: "#513B6A",
+      cardBackground: "#0f172aba",
+      cardBorder: "#ffffff",
+      textPrimary: "#ffffff",
+      textSecondary: "#F2F19B",
+      buttonColor: "#BE9CE5",
+      buttonColorHover: "#513B6A",
+      borderLight: "#e5e7eb",
+      footerBackground: "#0f172a",
+      surfaceBackground: "#1e293b",
+      surfaceText: "#f1f5f9",
+      bgColor1: "#BE9CE5ad",
+      bgColor2: "#656AB2ad",
+      primarySet: ["#BE9CE5", "#513B6A", "#656AB2", "#513B6A"],
+      textSet: ["#ffffff"],
+      timeBadgeSet: ["#BE9CE5", "#513B6A", "#656AB2"],
+      tagTextSet: ["#ffffff", "#ffffff", "#ffffff"],
+    },
+  },
   {
     id: "bubble-gum-dark",
     name: "Bubble Gum",
