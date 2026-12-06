@@ -121,7 +121,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({ open, onClose }) => {
                 <ListItemText primary='Choose between "Stream" or "Offline" for activity type' />
               </ListItem>
               <ListItem>
-                <ListItemText primary="Set the time, title, subtitle, set activity to member-only or not, and choose preferred tags to highlight your activity" />
+                <ListItemText primary="Set the time (24-hour format, or switch off Show time to hide it), title, subtitle, set activity to member-only or not, and choose preferred tags to highlight your activity" />
               </ListItem>
               <ListItem>
                 <ListItemText primary='Offline activities will show your custom text or "OFFLINE" by default' />
