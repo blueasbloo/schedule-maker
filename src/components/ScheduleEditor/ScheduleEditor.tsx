@@ -440,6 +440,7 @@ const ScheduleEditor: React.FC<ScheduleEditorProps> = ({ scheduleData, setSchedu
                 <FormControl fullWidth size="small">
                   <InputLabel>Color Theme</InputLabel>
                   <Select
+                    disabled
                     value={currentBaseTheme?.id || "pink"}
                     label="Color Theme"
                     onChange={(e) => handleThemeChange(e.target.value)}
