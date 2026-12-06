@@ -952,6 +952,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
             fontFamily: "PoetsenOne, sans-serif",
             height: "32px",
             position: "relative",
+            borderRadius: "2px",
             '::after': {
               content: '""',
               position: "absolute",
