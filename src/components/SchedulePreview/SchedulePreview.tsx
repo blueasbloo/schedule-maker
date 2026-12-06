@@ -27,6 +27,75 @@ import { ImageControls } from "../ImageControls/ImageControls";
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DAY_ABBREV = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
+// ---------- Split-color title ----------
+// The effect is only used by these theme ids; every other theme keeps the plain title.
+const SPLIT_TITLE_THEME_IDS = ["fiery-phoenix", "fiery-phoenix-dark"];
+
+const TITLE_SLICES = [
+  { angle: 98, cut: 38, accentFirst: false },   // W
+  { angle: 52, cut: 40, accentFirst: true },    // E
+  { angle: 52, cut: 45, accentFirst: false },   // E
+  { angle: 114, cut: 45, accentFirst: true },   // K
+  { angle: 210, cut: 35, accentFirst: false },  // L
+  { angle: 70, cut: 36, accentFirst: false },   // Y
+
+  { angle: 112, cut: 48, accentFirst: false },  // S
+  { angle: 44, cut: 33, accentFirst: true },    // C
+  { angle: 90, cut: 41, accentFirst: false },   // H
+  { angle: 52, cut: 45, accentFirst: false },   // E
+  { angle: 90, cut: 41, accentFirst: true },    // D
+  { angle: 50, cut: 55, accentFirst: false },   // U
+  { angle: 150, cut: 35, accentFirst: false },  // L
+  { angle: 52, cut: 40, accentFirst: true },    // E
+];
+
+const SplitColorTitle: React.FC<{ text: string; base: string; accents: any[] }> = ({ text, base, accents }) => {
+  let letterIndex = 0;
+  let wordIndex = -1;
+  let inWord = false;
+
+  return (
+    <span>
+      {Array.from(text).map((char, i) => {
+        if (char.trim() === "") {
+          inWord = false;
+          return <span key={i} style={{ display: "inline-block", width: "0.3em" }} />;
+        }
+
+        // The accent color changes per word: 1st word = accents[0], 2nd = accents[1], 3rd = accents[0] again, ...
+        if (!inWord) {
+          wordIndex += 1;
+          inWord = true;
+        }
+
+        const slice = TITLE_SLICES[letterIndex % TITLE_SLICES.length];
+        const accent = accents[wordIndex % accents.length];
+        letterIndex += 1;
+
+        const stops = slice.accentFirst
+          ? `${accent} 0%, ${accent} ${slice.cut}%, ${base} ${slice.cut}%, ${base} 100%`
+          : `${base} 0%, ${base} ${100 - slice.cut}%, ${accent} ${100 - slice.cut}%, ${accent} 100%`;
+
+        return (
+          <span
+            key={i}
+            style={{
+              display: "inline-block",
+              backgroundImage: `linear-gradient(${slice.angle}deg, ${stops})`,
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              WebkitTextStroke: "0.8px white",
+            }}
+          >
+            {char}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 const getPlatformIcon = (platform: string) => {
   const platformIcons: { [key: string]: any } = {
     YouTube: () => <Box paddingTop={0.5}><img src={YoutubeIcon} alt="YouTube" width="18" height="18" /></Box>,
@@ -107,10 +176,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
   const formatTime = (time: string) => {
     if (!time) return "";
     const [hours, minutes] = time.split(":");
-    const hour24 = Number.parseInt(hours);
-    const hour12 = hour24 === 0 ? 12 : hour24 > 12 ? hour24 - 12 : hour24;
-    const ampm = hour24 >= 12 ? "PM" : "AM";
-    return `${hour12.toString().padStart(2, "0")}:${minutes} ${ampm}`;
+    return `${hours.padStart(2, "0")}:${(minutes ?? "00").padStart(2, "0")}`;
   };
 
   const getDayIndicatorLetter = (currentDayIndex: number, dayDiff: number): string => {
@@ -307,6 +373,8 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
   }
 
   const renderTimeBadges = (entry: any, dayIndex: number) => {
+    if (entry.showTime === false) return null;
+
     const enabledTimezones = scheduleData.timezones.filter((tz) => tz.enabled);
 
     return enabledTimezones.map((timezone, index) => {
@@ -455,7 +523,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               gap: 2, 
               zIndex: 0,
               position: "absolute",
-              width: "54%",
+              width: "56%",
             }}
           >
             <Card
@@ -470,8 +538,15 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               }}
             >
               <DayTab />
-              <CardContent sx={{ display: "flex", p: 2, "&:last-child": { pb: 2 } }}>
-                <Box sx={{ display: "flex", flexDirection: "column", alignSelf: "center" }}>
+              <CardContent sx={{ 
+                display: "flex", 
+                p: 2,
+              }}>
+                <Box sx={{ 
+                  display: "flex", 
+                  flexDirection: "column", 
+                  alignSelf: "center" 
+                }}>
                   <Typography className="titan-one-font" variant="h5" sx={{ color: currentTheme.colors.textPrimary }}>
                     No Activities
                   </Typography>
@@ -498,7 +573,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
                 gap: 2, 
                 zIndex: 0,
                 position: "absolute",
-                width: "54%",
+                width: "56%",
               }}
             >
               <Card
@@ -586,7 +661,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               gap: 2, 
               zIndex: 0,
               position: "absolute",
-              width: "54%",
+              width: "56%",
             }}
           >
             <Card
@@ -602,21 +677,42 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               }}
             >
               <DayTab />
-              <CardContent sx={{ p: "6px 8px", "&:last-child": { pb: 1 }, width: "100%", overflow: "visible" }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <Box sx={{ display: "flex", flexDirection: "column", alignSelf: "center", flex: 1, mr: 2 }}>
+              <CardContent sx={{ 
+                p: "6px 8px", 
+                "&:last-child": entry.showTime ? { pb: "8px" } : { pb: "4px" },
+                width: "100%", 
+                overflow: "visible", 
+                alignContent: "center"
+              }}>
+                <Box sx={{ 
+                  display: "flex", 
+                  justifyContent: "space-between", 
+                  alignItems: "flex-start" 
+                }}>
+                  <Box sx={{ 
+                    display: "flex", 
+                    flexDirection: "column", 
+                    alignSelf: "center", 
+                    flex: 1, 
+                    mr: 2,
+                    mb: entry.subtitle ? 0 : "6px"
+                  }}>
                     <Typography variant="h5" 
                       className="titan-one-font"
                       sx={{
+                        lineHeight: 0.85,
+                        letterSpacing: "0.8px",
                         color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary,
                       }}
                       >
                       {entry.title}
                     </Typography>
-                    <Typography variant="body1" 
+                    <Typography variant="h6" 
                       className="lilita-one-font"
                       sx={{ 
-                        color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary, mb: 1 
+                        fontSize: "20px",
+                        lineHeight: 1.4,
+                        color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary,
                       }}
                     >
                       {entry.subtitle}
@@ -647,10 +743,15 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
             gap: 2, 
             zIndex: 0,
             position: "absolute",
-            width: "54%",
+            width: "56%",
           }}
         >
-          <Box sx={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
+          <Box sx={{ 
+            flex: 1, 
+            display: "grid", 
+            gridTemplateColumns: "1.1fr 1fr", 
+            gap: 1 
+          }}>
             {dayEntries.slice(0, 2).map((entry, index) => (
               <Card
                 key={entry.id}
@@ -725,23 +826,42 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
                     </Box>
                   </CardContent>
                 ) : (
-                  <CardContent sx={{ p: "6px 8px", "&:last-child": { pb: 1 }, width: "100%", overflow: "visible", paddingLeft: index === 1 ? "20px" : "8px" }}>
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <Box sx={{ display: "flex", flexDirection: "column", alignSelf: "center", flex: 1, mr: 2 }}>
-                        <Typography variant="body1"
+                  <CardContent sx={{ 
+                    p: "6px 8px", 
+                    "&:last-child": entry.showTime ? { pb: "8px" } : { pb: "4px" }, 
+                    width: "100%", 
+                    overflow: "visible", 
+                    paddingLeft: index === 1 ? "20px" : "8px", 
+                    alignContent: "center" 
+                  }}>
+                    <Box sx={{ 
+                      display: "flex", 
+                      justifyContent: "space-between", 
+                      alignItems: "flex-start" 
+                    }}>
+                      <Box sx={{ 
+                        display: "flex", 
+                        flexDirection: "column", 
+                        alignSelf: "center", 
+                        flex: 1, 
+                        mr: 2,
+                        mb: entry.subtitle ? 0 : "6px" 
+                      }}>
+                        <Typography variant="h5"
                           className="titan-one-font"
                           sx={{ 
-                            fontSize: "0.9rem",
-                            color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary, mb: 0.5 
+                            lineHeight: 0.85,
+                            letterSpacing: "0.8px",
+                            color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary,
                           }}
                         >
                           {entry.title}
                         </Typography>
-                        <Typography variant="body2" 
+                        <Typography variant="h6" 
                           className="lilita-one-font"
                           sx={{ 
-                            fontSize: "0.85rem",
-                            color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary, mb: 1, display: "block" 
+                            color: entry.memberOnly ? currentTheme.colors.textSecondary : currentTheme.colors.textPrimary,
+                            lineHeight: 1.4,
                           }}
                         >
                           {entry.subtitle}
@@ -770,7 +890,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
   const renderImageSection = () => (
     <Box
       sx={{
-        width: 680,
+        width: 660,
         height: "100%",
         position: "relative",
         display: "flex",
@@ -827,8 +947,8 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
             color: "white",
             px: 2,
             py: 1,
-            fontSize: "0.75rem",
-            alignSelf: "flex-start",
+            fontSize: "0.8rem",
+            alignSelf: isScheduleOnLeft ? "flex-end" : "flex-start",
             fontFamily: "PoetsenOne, sans-serif",
             height: "32px",
             position: "relative",
@@ -838,9 +958,11 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               height: "32px",
               width: 0,
               top: 0,
-              right: "-15px",
+              right: isScheduleOnLeft ? 0 : "-30px",
+              left: isScheduleOnLeft ? "-15px" : "130px",
               borderBottom: "16px solid transparent",
-              borderLeft: `16px solid ${currentTheme.colors.primary}`,
+              borderLeft: isScheduleOnLeft ? "none" : `16px solid ${currentTheme.colors.primary}`,
+              borderRight: isScheduleOnLeft ? `16px solid ${currentTheme.colors.primary}` : "none",
               borderTop: "16px solid transparent",
             }
           }}
@@ -856,6 +978,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
               flexWrap: "wrap",
               gap: 1,
               maxWidth: "100%",
+              justifyContent: isScheduleOnLeft ? "flex-end" : "flex-start",
             }}
           >
             {scheduleData.socialMediaHandles
@@ -874,7 +997,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
                       display: "flex",
                       alignItems: "center",
                       gap: 0.5,
-                      backdropFilter: "blur(2px)",
+                      backdropFilter: "blur(1px)",
                       border: `2px solid ${currentTheme.colors.cardBorder}`,
                       height: "24px",
                     }}
@@ -884,7 +1007,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
                       className="poetsen-one-font"
                       variant="caption"
                       sx={{
-                        fontSize: "0.625rem",
+                        fontSize: "0.8rem",
                         color: currentTheme.colors.textPrimary,
                       }}
                     >
@@ -905,7 +1028,8 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           sx={{
             position: "absolute",
             top: 16,
-            right: 16,
+            right: isScheduleOnLeft ? "auto" : 16,
+            left: isScheduleOnLeft ? 16 : "auto",
             bgcolor: "rgba(255, 255, 255, 0.8)",
             "&:hover": { bgcolor: "rgba(255, 255, 255, 0.9)" },
           }}
@@ -922,7 +1046,8 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           sx={{
             position: "absolute",
             top: 16,
-            right: 16,
+            right: isScheduleOnLeft ? "auto" : 16,
+            left: isScheduleOnLeft ? 16 : "auto",
             bgcolor: "rgba(255, 255, 255, 0.8)",
             "&:hover": { bgcolor: "rgba(255, 255, 255, 0.9)" },
           }}
@@ -945,7 +1070,7 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           backgroundSize: "60px 60px",
           backgroundPosition: "0 0, 30px 0, 15px 30px, 45px 30px",
           // backgroundBlendMode: isDarkMode ? "normal" : "hard-light",
-          padding: "24px 30px",
+          padding: "24px",
           display: "flex",
           flexDirection: "column",
         }}
@@ -954,18 +1079,33 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           <Typography
             variant="h3"
             className="titan-one-font"
+            aria-label={scheduleData.scheduleTitle}
             sx={{
               fontSize: "2.8rem",
               fontWeight: 800,
-              color: currentTheme.colors.primary,
               display: "flex",
               alignItems: "center",
-              WebkitTextStroke: "0.8px white",
               px: 1.5,
-              textShadow: "0 1px 2px rgba(0, 0, 0, 0.75)",
+              ...(SPLIT_TITLE_THEME_IDS.includes(currentTheme.id)
+                ? {
+                    filter: "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75))",
+                  }
+                : {
+                    color: currentTheme.colors.primary,
+                    WebkitTextStroke: "0.8px white",
+                    textShadow: "0 1px 2px rgba(0, 0, 0, 0.75)",
+                  }),
             }}
           >
-            {scheduleData.scheduleTitle}
+            {SPLIT_TITLE_THEME_IDS.includes(currentTheme.id) ? (
+              <SplitColorTitle
+                text={scheduleData.scheduleTitle}
+                base={currentTheme.colors.primary}
+                accents={[currentTheme.colors.secondary, currentTheme.colors.tertiary]}
+              />
+            ) : (
+              scheduleData.scheduleTitle
+            )}
           </Typography>
         </Box>
         {/* Week Range */}
@@ -975,15 +1115,21 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           right: scheduleData.schedulePosition === "left" ? 16 : "auto",
           left: scheduleData.schedulePosition === "right" ? 16 : "auto",
           backgroundColor: currentTheme.colors.primary,
-          padding: "12px 18px",
+          padding: "8px 18px 12px",
+          textAlign: "center",
           borderRadius: "0 0 25px 25px",
         }}>
+          <Typography
+            variant="body2"
+            className="titan-one-font"
+            sx={{ color: "white", lineHeight: 1.2 }}
+          >
+            WEEK OF
+          </Typography>
           <Typography 
             variant="body1" 
             className="titan-one-font"
-            sx={{ 
-              color: "white",
-            }}
+            sx={{ color: "white" }}
           >
             {`${formatDate(scheduleData.startDate)} - ${formatDate(scheduleData.endDate)}`}
           </Typography>
@@ -1066,9 +1212,9 @@ const SchedulePreview: React.FC<SchedulePreviewProps> = ({
           onClick={() => setShowExportModal(true)}
           sx={{
             position: "absolute",
-            left: scheduleData.schedulePosition === "right" ? 475 : "auto",
-            right: scheduleData.schedulePosition === "left" ? 16 : "auto",
-            bottom: 16,
+            left: isScheduleOnLeft ? 10 : "auto",
+            right: isScheduleOnLeft ? "auto" : 10,
+            bottom: 10,
             zIndex: 15,
             backgroundColor: currentTheme.colors.buttonColor,
             "&:hover": {

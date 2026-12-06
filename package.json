@@ -1,7 +1,10 @@
 {
   "name": "stream-schedule-maker",
+  "description": "A stream schedule maker application",
+  "author": "Bloo",
+  "main": "electron/main.cjs",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "homepage": "https://blueasbloo.github.io/schedule-maker/",
   "scripts": {
@@ -10,7 +13,18 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build": "npm run build && electron-builder"
+  },
+  "build": {
+    "appId": "com.yourname.streamschedulemaker",
+    "productName": "Stream Schedule Maker",
+    "files": ["dist/**/*", "electron/**/*"],
+    "directories": { "output": "release" },
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" },
+    "linux": { "target": "AppImage" }
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -29,6 +43,9 @@
     "@types/react-dom": "^19.1.6",
     "@types/styled-components": "^5.1.34",
     "@vitejs/plugin-react": "^4.5.2",
+    "concurrently": "^10.1.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.29.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
@@ -36,6 +53,7 @@
     "globals": "^16.2.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.34.1",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "wait-on": "^9.5.1"
   }
 }

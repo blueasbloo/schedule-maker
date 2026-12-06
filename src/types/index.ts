@@ -18,6 +18,7 @@ export interface ScheduleEntry {
     customText?: string;
   };
   offlineText?: string;
+  showTime?: boolean;
 };
 
 export interface DaySchedule {

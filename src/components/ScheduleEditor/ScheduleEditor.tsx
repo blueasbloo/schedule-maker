@@ -55,6 +55,36 @@ const formatDate = (dateString: string) => {
   }
 };
 
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+
+const TimeField24: React.FC<{ value: string; onChange: (value: string) => void }> = ({ value, onChange }) => {
+  const [hour = "09", minute = "00"] = (value || "09:00").split(":");
+  const menuProps = { PaperProps: { sx: { maxHeight: 280 } } };
+
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <FormControl size="small" fullWidth>
+        <InputLabel>Hour (24h)</InputLabel>
+        <Select value={hour} label="Hour (24h)" onChange={(e) => onChange(`${e.target.value}:${minute}`)} MenuProps={menuProps}>
+          {HOURS.map((h) => (
+            <MenuItem key={h} value={h}>{h}</MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      <Typography sx={{ fontWeight: 600 }}>:</Typography>
+      <FormControl size="small" fullWidth>
+        <InputLabel>Minute</InputLabel>
+        <Select value={minute} label="Minute" onChange={(e) => onChange(`${hour}:${e.target.value}`)} MenuProps={menuProps}>
+          {MINUTES.map((m) => (
+            <MenuItem key={m} value={m}>{m}</MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </Box>
+  );
+};
+
 const ScheduleEditor: React.FC<ScheduleEditorProps> = ({ scheduleData, setScheduleData, onImageUpload, onImageRestore }) => {
   const [selectedDay, setSelectedDay] = useState("Monday");
   const { currentTheme, setTheme, themes, isDarkMode } = useCustomTheme();
@@ -116,6 +146,7 @@ const ScheduleEditor: React.FC<ScheduleEditorProps> = ({ scheduleData, setSchedu
     const newEntry: ScheduleEntry = {
       id: Date.now().toString(),
       time: "09:00",
+      showTime: true,
       title: "Stream title Here",
       subtitle: "Description here",
       type: "stream",
@@ -858,7 +889,7 @@ const ScheduleEditor: React.FC<ScheduleEditorProps> = ({ scheduleData, setSchedu
                       Image uploaded successfully!
                     </Typography>
                     <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-                      💡 Go to Preview tab to edit your image position, size, and rotation. Both the image and all your edits will be restored automatically when you reopen the app.
+                      Go to Preview tab to edit your image position, size, and rotation. Both the image and all your edits will be restored automatically when you reopen the app.
                     </Typography>
                   </Alert>
                 )}
@@ -967,14 +998,34 @@ const ScheduleEditor: React.FC<ScheduleEditorProps> = ({ scheduleData, setSchedu
                       {entry.type === "stream" && (
                         <>
                           <Box sx={{ mb: 2 }}>
-                            <TextField
-                              fullWidth
-                              label="Time"
-                              type="time"
-                              value={entry.time}
-                              onChange={(e) => updateScheduleEntry(selectedDay, entry.id, "time", e.target.value)}
-                              size="small"
+                            <FormControlLabel
+                              control={
+                                <Switch
+                                  checked={entry.showTime !== false}
+                                  onChange={(e) => updateScheduleEntry(selectedDay, entry.id, "showTime", e.target.checked)}
+                                  size="small"
+                                />
+                              }
+                              label={
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 1, ml: 1 }}>
+                                  <Box>
+                                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                      Time Display
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">
+                                      Show the time for this activity
+                                    </Typography>
+                                  </Box>
+                                </Box>
+                              }
+                              sx={{ mb: entry.showTime !== false ? 2 : 0 }}
                             />
+                            {entry.showTime !== false && (
+                              <TimeField24
+                                value={entry.time}
+                                onChange={(value) => updateScheduleEntry(selectedDay, entry.id, "time", value)}
+                              />
+                            )}
                           </Box>
 
                           <Box sx={{ mb: 2 }}>
